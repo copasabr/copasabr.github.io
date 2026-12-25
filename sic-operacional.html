@@ -253,17 +253,17 @@
         }
 
         /* Conteúdo Principal */
-        main {
-            flex: 1;
-            max-width: 1440px;
-            width: 100%;
-            margin: 0 auto;
-            padding: 1.75rem 2rem;
-            display: grid;
-            grid-template-columns: 1fr 370px;
-            gap: 1.5rem;
-            align-items: start;
-        }
+       main {
+    flex: 1;
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1.75rem 2rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
 
         /* Container de Visualização */
         .view-panel {
@@ -389,8 +389,7 @@
             border-radius: var(--radius-lg);
             box-shadow: var(--shadow-sm);
             padding: 1.5rem;
-            position: sticky;
-            top: 96px;
+            position: static;
             display: flex;
             flex-direction: column;
             gap: 1.15rem;
@@ -774,23 +773,23 @@
                         <g opacity="0.6">
                             <!-- Camada 1 -->
                             <rect x="12" y="15" width="205" height="530" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-dasharray="4 4"/>
-                            <text x="114" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b" letter-spacing="0.06em">1. DESENVOLVIMENTO</text>
-                            <text x="114" y="55" text-anchor="middle" font-size="10" fill="#94a3b8">(Front-end / Interfaces)</text>
+                            <text x="114" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#000000" letter-spacing="0.06em">1. DESENVOLVIMENTO</text>
+                            <text x="114" y="55" text-anchor="middle" font-size="10" fill="#000000">(Front-end / Interfaces)</text>
 
                             <!-- Camada 2 -->
                             <rect x="242" y="15" width="225" height="530" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-dasharray="4 4"/>
-                            <text x="354" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b" letter-spacing="0.06em">2. ACESSO &amp; DISTRIBUIÇÃO</text>
-                            <text x="354" y="55" text-anchor="middle" font-size="10" fill="#94a3b8">(Desktop, Web &amp; Mobile)</text>
+                            <text x="354" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#000000" letter-spacing="0.06em">2. ACESSO &amp; DISTRIBUIÇÃO</text>
+                            <text x="354" y="55" text-anchor="middle" font-size="10" fill="#000000">(Desktop, Web &amp; Mobile)</text>
 
                             <!-- Camada 3 -->
                             <rect x="492" y="15" width="215" height="530" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-dasharray="4 4"/>
-                            <text x="599" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b" letter-spacing="0.06em">3. INFRAESTRUTURA</text>
-                            <text x="599" y="55" text-anchor="middle" font-size="10" fill="#94a3b8">(Back-end em Nuvem)</text>
+                            <text x="599" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#000000" letter-spacing="0.06em">3. INFRAESTRUTURA</text>
+                            <text x="599" y="55" text-anchor="middle" font-size="10" fill="#000000">(Back-end em Nuvem)</text>
 
                             <!-- Camada 4 -->
                             <rect x="732" y="15" width="176" height="530" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-dasharray="4 4"/>
-                            <text x="820" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b" letter-spacing="0.06em">4. INTEGRAÇÃO</text>
-                            <text x="820" y="55" text-anchor="middle" font-size="10" fill="#94a3b8">(RPA &amp; Tecnologias)</text>
+                            <text x="820" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#000000" letter-spacing="0.06em">4. INTEGRAÇÃO</text>
+                            <text x="820" y="55" text-anchor="middle" font-size="10" fill="#000000">(RPA &amp; Tecnologias)</text>
                         </g>
 
                         <!-- CAMINHOS / CONEXÕES ANIMADAS -->
@@ -1369,6 +1368,16 @@
 
         // Inicialização padrão destacando o núcleo (SIC Operacional)
         selectNode('back-sic');
+		
+
+// =========================================================
+// BLOQUEIO DO MENU DO BOTÃO DIREITO DO MOUSE
+// =========================================================
+
+document.addEventListener('contextmenu', function(event) {
+    event.preventDefault();
+});	
+		
     </script>
 </body>
 </html>

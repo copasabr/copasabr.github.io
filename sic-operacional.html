@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arquitetura e Distribuição de Aplicativos - SIC Operacional (DOP)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Reset & Variáveis de Design Corporativo (Copasa / DOP) */
+        :root {
+            --bg-main: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-header: #0b2545;
+            --primary: #0056a6;       /* Azul Corporativo Copasa */
+            --primary-light: #e0f2fe;
+            --primary-dark: #003d7a;
+            --cyan: #0891b2;          /* Ciano Cloud/Web */
+            --cyan-light: #cffafe;
+            --indigo: #4f46e5;        /* Índigo RPA/Automação */
+            --indigo-light: #e0e7ff;
+            --emerald: #059669;       /* Verde Operacional/Mobile */
+            --emerald-light: #d1fae5;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-light: #94a3b8;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 12px 28px rgba(0, 86, 166, 0.14);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Cabeçalho Superior */
+        header {
+            background: linear-gradient(135deg, #0b2545 0%, #004e98 100%);
+            color: #ffffff;
+            padding: 1.25rem 2rem;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .header-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-icon {
+            width: 46px;
+            height: 46px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-text h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .brand-text p {
+            font-size: 0.82rem;
+            color: #bae6fd;
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        /* Controles do Topo */
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1rem;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-simulate {
+            background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.35);
+        }
+
+        .btn-simulate:hover {
+            filter: brightness(1.08);
+            box-shadow: 0 6px 16px rgba(6, 182, 212, 0.45);
+        }
+
+        .btn-simulate.running {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .mode-toggle {
+            display: inline-flex;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 3px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .mode-btn {
+            padding: 0.45rem 0.9rem;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border: none;
+            background: transparent;
+            color: #cbd5e1;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .mode-btn.active {
+            background: #ffffff;
+            color: var(--bg-header);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Barra de Status da Simulação */
+        .status-banner {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.65rem 2rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .status-inner {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--emerald);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+            animation: pulseDot 2s infinite;
+        }
+
+        .status-dot.paused {
+            background: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+            animation: none;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.15); opacity: 0.7; }
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1.25rem;
+            font-size: 0.78rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .legend-color {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+        }
+
+        /* Conteúdo Principal */
+        main {
+            flex: 1;
+            max-width: 1440px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.75rem 2rem;
+            display: grid;
+            grid-template-columns: 1fr 370px;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        /* Container de Visualização */
+        .view-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .view-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.85rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .view-header h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .view-header span {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            background: var(--bg-main);
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-weight: 500;
+        }
+
+        /* Diagrama SVG Interativo */
+        .diagram-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        svg#flow-diagram {
+            width: 100%;
+            min-width: 780px;
+            height: auto;
+            display: block;
+            user-select: none;
+        }
+
+        /* Estilos dos nós e caminhos SVG */
+        .flow-path {
+            fill: none;
+            stroke: #cbd5e1;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: stroke 0.3s ease, stroke-width 0.3s ease;
+        }
+
+        .flow-path-dashed {
+            fill: none;
+            stroke: var(--primary);
+            stroke-width: 2.5;
+            stroke-dasharray: 8 8;
+            stroke-linecap: round;
+            opacity: 0.55;
+            animation: dashMove 1.4s linear infinite;
+        }
+
+        .flow-path-dashed.cyan { stroke: var(--cyan); }
+        .flow-path-dashed.emerald { stroke: var(--emerald); }
+        .flow-path-dashed.indigo { stroke: var(--indigo); }
+
+        body.animations-paused .flow-path-dashed,
+        body.animations-paused .data-packet {
+            animation-play-state: paused !important;
+        }
+
+        @keyframes dashMove {
+            to {
+                stroke-dashoffset: -16;
+            }
+        }
+
+        .flow-node {
+            cursor: pointer;
+            transition: transform 0.25s ease, filter 0.25s ease;
+            transform-origin: center;
+        }
+
+        .flow-node:hover .node-rect {
+            stroke-width: 2.8;
+            filter: drop-shadow(0 8px 14px rgba(0, 86, 166, 0.16));
+        }
+
+        .flow-node.active .node-rect {
+            stroke-width: 3.5;
+            filter: drop-shadow(0 0 14px rgba(6, 182, 212, 0.45));
+        }
+
+        .flow-node.sim-highlight .node-rect {
+            stroke: #06b6d4 !important;
+            stroke-width: 4 !important;
+            filter: drop-shadow(0 0 18px rgba(6, 182, 212, 0.7));
+            animation: nodePulse 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes nodePulse {
+            from { filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.5)); }
+            to { filter: drop-shadow(0 0 22px rgba(0, 86, 166, 0.85)); }
+        }
+
+        .node-rect {
+            transition: all 0.25s ease;
+        }
+
+        /* Painel Lateral de Detalhes Técnicos */
+        .details-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: 1.5rem;
+            position: sticky;
+            top: 96px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.15rem;
+        }
+
+        .details-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            width: fit-content;
+        }
+
+        .badge-blue { background: var(--primary-light); color: var(--primary-dark); }
+        .badge-cyan { background: var(--cyan-light); color: #0e7490; }
+        .badge-emerald { background: var(--emerald-light); color: #047857; }
+        .badge-indigo { background: var(--indigo-light); color: #4338ca; }
+
+        .details-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.3;
+        }
+
+        .details-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .details-section {
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+        }
+
+        .details-section h4 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-light);
+            font-weight: 700;
+            margin-bottom: 0.65rem;
+        }
+
+        .tech-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        .tech-tag {
+            background: var(--bg-main);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 0.28rem 0.65rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .benefit-box {
+            background: #f0f9ff;
+            border-left: 4px solid var(--primary);
+            padding: 0.85rem 1rem;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            font-size: 0.85rem;
+            color: #0c4a6e;
+            line-height: 1.5;
+        }
+
+        .details-footer-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .btn-nav {
+            flex: 1;
+            padding: 0.55rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: #ffffff;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-nav:hover:not(:disabled) {
+            background: var(--bg-main);
+            border-color: #cbd5e1;
+        }
+
+        .btn-nav:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* Modo Passo a Passo (Stepper) */
+        .stepper-container {
+            display: none;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .stepper-container.active {
+            display: flex;
+        }
+
+        .diagram-container.hidden {
+            display: none;
+        }
+
+        .stepper-nav {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+        }
+
+        .step-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.85rem;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--border-color);
+            background: #ffffff;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: left;
+        }
+
+        .step-pill:hover {
+            border-color: var(--primary);
+            background: #f8fafc;
+        }
+
+        .step-pill.active {
+            border-color: var(--primary);
+            background: #eff6ff;
+            box-shadow: 0 4px 12px rgba(0, 86, 166, 0.1);
+        }
+
+        .step-num {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--bg-main);
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .step-pill.active .step-num {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .step-pill-text strong {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--text-main);
+        }
+
+        .step-pill-text span {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .step-card {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .step-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .step-card h3 {
+            font-size: 1.4rem;
+            color: var(--text-main);
+            margin-top: 0.4rem;
+        }
+
+        .step-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .sub-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.15rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sub-card h5 {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .sub-card p {
+            font-size: 0.83rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Rodapé */
+        footer {
+            background: #ffffff;
+            border-top: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: auto;
+        }
+
+        /* Responsividade */
+        @media (max-width: 1120px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+            .details-panel {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header, .status-banner, main {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+            .stepper-nav {
+                grid-template-columns: 1fr 1fr;
+            }
+            .step-card {
+                padding: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Cabeçalho Corporativo -->
+    <header>
+        <div class="header-container">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>Metodologia de Distribuição de Aplicativos</h1>
+                    <p>Copasa / DOP &bull; Arquitetura Tecnológica do SIC Operacional</p>
+                </div>
+            </div>
+
+            <div class="controls-bar">
+                <button id="btnSimulate" class="btn btn-simulate" title="Executa uma simulação passo a passo iluminando o caminho dos dados">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    Simular Fluxo de Dados
+                </button>
+
+                <button id="btnToggleAnim" class="btn btn-outline" title="Pausa ou retoma o movimento das partículas e linhas">
+                    <svg id="iconPause" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="6" y="4" width="4" height="16"></rect>
+                        <rect x="14" y="4" width="4" height="16"></rect>
+                    </svg>
+                    <span id="txtToggleAnim">Pausar Animação</span>
+                </button>
+
+                <div class="mode-toggle" role="tablist" aria-label="Modo de visualização">
+                    <button id="modeFlow" class="mode-btn active" role="tab" aria-selected="true">Fluxo Interativo</button>
+                    <button id="modeStepper" class="mode-btn" role="tab" aria-selected="false">Passo a Passo</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Barra de Status e Legenda -->
+    <div class="status-banner">
+        <div class="status-inner">
+            <div class="status-indicator">
+                <span id="statusDot" class="status-dot"></span>
+                <span id="statusText">Sistema ativo &bull; Clique em qualquer bloco do diagrama para inspecionar detalhes técnicos.</span>
+            </div>
+            <div class="legend">
+                <div class="legend-item">
+                    <span class="legend-color" style="background: var(--primary);"></span>
+                    Front-end &amp; Desktop
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: var(--emerald);"></span>
+                    Acesso Móvel (Cloud)
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: var(--cyan);"></span>
+                    Back-end (SIC Operacional)
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: var(--indigo);"></span>
+                    Automação (RPA) &amp; Dados
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Área Principal -->
+    <main>
+        <!-- Painel Esquerdo: Fluxo Interativo OU Stepper -->
+        <section class="view-panel">
+            <div class="view-header">
+                <h2 id="viewTitle">Arquitetura de Distribuição Ponta a Ponta</h2>
+                <span id="viewSubtitle">Diagrama Interativo &bull; 4 Camadas</span>
+            </div>
+
+            <!-- 1. MODO FLUXO INTERATIVO (SVG Animado) -->
+            <div id="diagramView" class="diagram-container">
+                <div class="diagram-wrapper">
+                    <svg id="flow-diagram" viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <!-- Gradientes -->
+                            <linearGradient id="gradCloud" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ecfeff"/>
+                                <stop offset="100%" stop-color="#cffafe"/>
+                            </linearGradient>
+                            <linearGradient id="gradRpa" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#eef2ff"/>
+                                <stop offset="100%" stop-color="#e0e7ff"/>
+                            </linearGradient>
+                            <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0056a6"/>
+                            </marker>
+                            <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0891b2"/>
+                            </marker>
+                            <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+                            </marker>
+                            <marker id="arrowIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Fundos de Faixa por Camada -->
+                        <g opacity="0.6">
+                            <!-- Camada 1 -->
+                            <rect x="12" y="15" width="205" height="530" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                            <text x="114" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b" letter-spacing="0.06em">1. DESENVOLVIMENTO</text>
+                            <text x="114" y="55" text-anchor="middle" font-size="10" fill="#94a3b8">(Front-end / Interfaces)</text>
+
+                            <!-- Camada 2 -->
+                            <rect x="242" y="15" width="225" height="530" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                            <text x="354" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b" letter-spacing="0.06em">2. ACESSO &amp; DISTRIBUIÇÃO</text>
+                            <text x="354" y="55" text-anchor="middle" font-size="10" fill="#94a3b8">(Desktop, Web &amp; Mobile)</text>
+
+                            <!-- Camada 3 -->
+                            <rect x="492" y="15" width="215" height="530" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                            <text x="599" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b" letter-spacing="0.06em">3. INFRAESTRUTURA</text>
+                            <text x="599" y="55" text-anchor="middle" font-size="10" fill="#94a3b8">(Back-end em Nuvem)</text>
+
+                            <!-- Camada 4 -->
+                            <rect x="732" y="15" width="176" height="530" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                            <text x="820" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b" letter-spacing="0.06em">4. INTEGRAÇÃO</text>
+                            <text x="820" y="55" text-anchor="middle" font-size="10" fill="#94a3b8">(RPA &amp; Tecnologias)</text>
+                        </g>
+
+                        <!-- CAMINHOS / CONEXÕES ANIMADAS -->
+                        <g id="connections">
+                            <!-- C -> Desktop -->
+                            <path id="path-c-desk" d="M 197 150 L 262 150" class="flow-path-dashed" marker-end="url(#arrowBlue)"/>
+                            <!-- SharePoint / Power Apps -> Desktop/Web -->
+                            <path id="path-sp-desk" d="M 197 300 C 230 300, 225 180, 262 180" class="flow-path-dashed" marker-end="url(#arrowBlue)"/>
+                            <!-- SharePoint / Power Apps -> Mobile -->
+                            <path id="path-sp-mob" d="M 197 355 C 230 355, 225 385, 262 385" class="flow-path-dashed emerald" marker-end="url(#arrowEmerald)"/>
+
+                            <!-- Desktop -> SIC Operacional -->
+                            <path id="path-desk-sic" d="M 447 165 C 475 165, 470 250, 512 250" class="flow-path-dashed cyan" marker-end="url(#arrowCyan)"/>
+                            <!-- Mobile -> SIC Operacional -->
+                            <path id="path-mob-sic" d="M 447 385 C 475 385, 470 305, 512 305" class="flow-path-dashed emerald" marker-end="url(#arrowEmerald)"/>
+
+                            <!-- SIC Operacional <-> RPA -->
+                            <path id="path-sic-rpa" d="M 687 240 L 748 205" class="flow-path-dashed indigo" marker-end="url(#arrowIndigo)"/>
+                            <!-- SIC Operacional <-> Stack -->
+                            <path id="path-sic-stack" d="M 687 320 L 748 370" class="flow-path-dashed indigo" marker-end="url(#arrowIndigo)"/>
+                            <!-- RPA -> Stack -->
+                            <path id="path-rpa-stack" d="M 820 265 L 820 310" class="flow-path-dashed indigo" marker-end="url(#arrowIndigo)"/>
+
+                            <!-- Partículas (pacotes de dados) -->
+                            <circle r="4.5" fill="#0056a6" class="data-packet">
+                                <animateMotion dur="2.2s" repeatCount="indefinite" path="M 197 150 L 262 150"/>
+                            </circle>
+                            <circle r="4.5" fill="#0056a6" class="data-packet">
+                                <animateMotion dur="2.8s" repeatCount="indefinite" path="M 197 300 C 230 300, 225 180, 262 180"/>
+                            </circle>
+                            <circle r="4.5" fill="#059669" class="data-packet">
+                                <animateMotion dur="2.6s" repeatCount="indefinite" path="M 197 355 C 230 355, 225 385, 262 385"/>
+                            </circle>
+                            <circle r="5" fill="#0891b2" class="data-packet">
+                                <animateMotion dur="3.0s" repeatCount="indefinite" path="M 447 165 C 475 165, 470 250, 512 250"/>
+                            </circle>
+                            <circle r="5" fill="#059669" class="data-packet">
+                                <animateMotion dur="3.0s" begin="0.8s" repeatCount="indefinite" path="M 447 385 C 475 385, 470 305, 512 305"/>
+                            </circle>
+                            <circle r="4.5" fill="#4f46e5" class="data-packet">
+                                <animateMotion dur="2.2s" repeatCount="indefinite" path="M 687 240 L 748 205"/>
+                            </circle>
+                            <circle r="4.5" fill="#4f46e5" class="data-packet">
+                                <animateMotion dur="2.5s" begin="0.5s" repeatCount="indefinite" path="M 687 320 L 748 370"/>
+                            </circle>
+                        </g>
+
+                        <!-- NÓS INTERATIVOS -->
+                        <!-- Nó 1A: Linguagem C -->
+                        <g id="node-dev-c" class="flow-node" data-node="dev-c" role="button" tabindex="0">
+                            <rect class="node-rect" x="32" y="95" width="165" height="115" rx="12" fill="#ffffff" stroke="#0056a6" stroke-width="2"/>
+                            <rect x="32" y="95" width="165" height="28" rx="12" fill="#0056a6"/>
+                            <rect x="32" y="110" width="165" height="13" fill="#0056a6"/>
+                            <text x="114" y="113" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">LINGUAGEM C</text>
+                            <text x="114" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Apps Nativos</text>
+                            <text x="114" y="166" text-anchor="middle" font-size="10.5" fill="#475569">Executáveis de alta</text>
+                            <text x="114" y="180" text-anchor="middle" font-size="10.5" fill="#475569">performance e baixo</text>
+                            <text x="114" y="194" text-anchor="middle" font-size="10.5" fill="#475569">consumo de recursos</text>
+                        </g>
+
+                        <!-- Nó 1B: SharePoint & Power Apps -->
+                        <g id="node-dev-ms" class="flow-node" data-node="dev-ms" role="button" tabindex="0">
+                            <rect class="node-rect" x="32" y="260" width="165" height="165" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+                            <rect x="32" y="260" width="165" height="28" rx="12" fill="#0284c7"/>
+                            <rect x="32" y="275" width="165" height="13" fill="#0284c7"/>
+                            <text x="114" y="278" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">PLATAFORMAS CLOUD</text>
+                            <text x="114" y="314" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">SharePoint</text>
+                            <text x="114" y="329" text-anchor="middle" font-size="10" fill="#0284c7" font-weight="600">(Experiência Moderna)</text>
+                            <line x1="55" y1="343" x2="173" y2="343" stroke="#e2e8f0" stroke-width="1"/>
+                            <text x="114" y="366" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Power Apps</text>
+                            <text x="114" y="383" text-anchor="middle" font-size="10" fill="#475569">Interfaces rápidas,</text>
+                            <text x="114" y="397" text-anchor="middle" font-size="10" fill="#475569">responsivas e integradas</text>
+                        </g>
+
+                        <!-- Nó 2A: Desktop / Web -->
+                        <g id="node-acc-desk" class="flow-node" data-node="acc-desk" role="button" tabindex="0">
+                            <rect class="node-rect" x="262" y="95" width="185" height="140" rx="12" fill="#ffffff" stroke="#0056a6" stroke-width="2"/>
+                            <rect x="262" y="95" width="185" height="28" rx="12" fill="#0b2545"/>
+                            <rect x="262" y="110" width="185" height="13" fill="#0b2545"/>
+                            <text x="354" y="113" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">DESKTOP / WEB</text>
+                            <text x="354" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Acesso Direto</text>
+                            <text x="354" y="170" text-anchor="middle" font-size="10.5" fill="#475569">&bull; Navegador Web</text>
+                            <text x="354" y="187" text-anchor="middle" font-size="10.5" fill="#475569">&bull; Portal SharePoint</text>
+                            <text x="354" y="204" text-anchor="middle" font-size="10.5" fill="#475569">&bull; Executáveis Nativos (C)</text>
+                        </g>
+
+                        <!-- Nó 2B: Dispositivos Móveis -->
+                        <g id="node-acc-mob" class="flow-node" data-node="acc-mob" role="button" tabindex="0">
+                            <rect class="node-rect" x="262" y="305" width="185" height="160" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+                            <rect x="262" y="305" width="185" height="28" rx="12" fill="#059669"/>
+                            <rect x="262" y="320" width="185" height="13" fill="#059669"/>
+                            <text x="354" y="323" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">DISPOSITIVOS MÓVEIS</text>
+                            <text x="354" y="358" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">Native Cloud Apps</text>
+                            <text x="354" y="376" text-anchor="middle" font-size="10" fill="#047857">Aplicativos oficiais em nuvem</text>
+                            <!-- Badges Lojas -->
+                            <rect x="282" y="392" width="145" height="24" rx="6" fill="#ffffff" stroke="#a7f3d0"/>
+                            <text x="354" y="408" text-anchor="middle" font-size="10.5" font-weight="600" fill="#065f46">Google Play Store (Android)</text>
+                            <rect x="282" y="423" width="145" height="24" rx="6" fill="#ffffff" stroke="#a7f3d0"/>
+                            <text x="354" y="439" text-anchor="middle" font-size="10.5" font-weight="600" fill="#065f46">Apple App Store (iOS)</text>
+                        </g>
+
+                        <!-- Nó 3: Back-end SIC Operacional -->
+                        <g id="node-back-sic" class="flow-node" data-node="back-sic" role="button" tabindex="0">
+                            <rect class="node-rect" x="512" y="165" width="175" height="225" rx="14" fill="url(#gradCloud)" stroke="#0891b2" stroke-width="2.5"/>
+                            <rect x="512" y="165" width="175" height="32" rx="14" fill="#0891b2"/>
+                            <rect x="512" y="182" width="175" height="15" fill="#0891b2"/>
+                            <text x="599" y="186" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">NUVEM CORPORATIVA</text>
+
+                            <!-- Ícone Nuvem -->
+                            <path d="M582 228a10 10 0 0 1 18-6 14 14 0 0 1 23 8 8 8 0 0 1-1 16h-40a9 9 0 0 1 0-18z" fill="#0891b2" opacity="0.2" stroke="#0891b2" stroke-width="1.8"/>
+
+                            <text x="599" y="270" text-anchor="middle" font-size="14" font-weight="800" fill="#0e7490">SIC Operacional</text>
+                            <text x="599" y="287" text-anchor="middle" font-size="9.5" font-weight="600" fill="#155e75">Sistema Integrado de</text>
+                            <text x="599" y="300" text-anchor="middle" font-size="9.5" font-weight="600" fill="#155e75">Comunicação &bull; DOP</text>
+
+                            <line x1="535" y1="315" x2="663" y2="315" stroke="#67e8f9" stroke-width="1.2"/>
+
+                            <text x="599" y="335" text-anchor="middle" font-size="10" font-weight="600" fill="#0f172a">Processamento &amp;</text>
+                            <text x="599" y="349" text-anchor="middle" font-size="10" font-weight="600" fill="#0f172a">Armazenamento</text>
+                            <text x="599" y="368" text-anchor="middle" font-size="9.5" fill="#475569">Apoio Operacional</text>
+                        </g>
+
+                        <!-- Nó 4A: RPA -->
+                        <g id="node-int-rpa" class="flow-node" data-node="int-rpa" role="button" tabindex="0">
+                            <rect class="node-rect" x="748" y="130" width="144" height="135" rx="12" fill="url(#gradRpa)" stroke="#4f46e5" stroke-width="2"/>
+                            <rect x="748" y="130" width="144" height="28" rx="12" fill="#4f46e5"/>
+                            <rect x="748" y="145" width="144" height="13" fill="#4f46e5"/>
+                            <text x="820" y="148" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">AUTOMAÇÃO</text>
+                            <text x="820" y="185" text-anchor="middle" font-size="16" font-weight="800" fill="#3730a3">RPA</text>
+                            <text x="820" y="203" text-anchor="middle" font-size="9.5" fill="#4338ca" font-weight="600">Automação Robótica</text>
+                            <text x="820" y="216" text-anchor="middle" font-size="9.5" fill="#4338ca" font-weight="600">de Processos</text>
+                            <text x="820" y="242" text-anchor="middle" font-size="9.5" fill="#475569">Execução otimizada</text>
+                        </g>
+
+                        <!-- Nó 4B: Tecnologias & Linguagens -->
+                        <g id="node-int-stack" class="flow-node" data-node="int-stack" role="button" tabindex="0">
+                            <rect class="node-rect" x="748" y="310" width="144" height="150" rx="12" fill="#ffffff" stroke="#4f46e5" stroke-width="2"/>
+                            <rect x="748" y="310" width="144" height="28" rx="12" fill="#312e81"/>
+                            <rect x="748" y="325" width="144" height="13" fill="#312e81"/>
+                            <text x="820" y="328" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">TECNOLOGIAS</text>
+
+                            <rect x="765" y="352" width="50" height="24" rx="5" fill="#e0e7ff"/>
+                            <text x="790" y="368" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">C</text>
+
+                            <rect x="825" y="352" width="50" height="24" rx="5" fill="#e0e7ff"/>
+                            <text x="850" y="368" text-anchor="middle" font-size="10" font-weight="700" fill="#3730a3">JSON</text>
+
+                            <rect x="765" y="386" width="110" height="24" rx="5" fill="#e0f2fe"/>
+                            <text x="820" y="402" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369a1">JavaScript</text>
+
+                            <rect x="765" y="420" width="110" height="24" rx="5" fill="#f1f5f9"/>
+                            <text x="820" y="436" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">HTML &amp; Outras</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 2. MODO PASSO A PASSO (Stepper Guiado) -->
+            <div id="stepperView" class="stepper-container">
+                <div class="stepper-nav">
+                    <button class="step-pill active" data-step="0">
+                        <div class="step-num">1</div>
+                        <div class="step-pill-text">
+                            <strong>Front-end</strong>
+                            <span>Desenvolvimento</span>
+                        </div>
+                    </button>
+                    <button class="step-pill" data-step="1">
+                        <div class="step-num">2</div>
+                        <div class="step-pill-text">
+                            <strong>Distribuição</strong>
+                            <span>Desktop &amp; Mobile</span>
+                        </div>
+                    </button>
+                    <button class="step-pill" data-step="2">
+                        <div class="step-num">3</div>
+                        <div class="step-pill-text">
+                            <strong>Back-end</strong>
+                            <span>SIC Operacional</span>
+                        </div>
+                    </button>
+                    <button class="step-pill" data-step="3">
+                        <div class="step-num">4</div>
+                        <div class="step-pill-text">
+                            <strong>Integração</strong>
+                            <span>RPA &amp; Linguagens</span>
+                        </div>
+                    </button>
+                </div>
+
+                <div id="stepCardContent" class="step-card">
+                    <!-- Preenchido via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Painel Direito: Detalhes Técnicos do Componente Selecionado -->
+        <aside class="details-panel" aria-live="polite">
+            <span id="detailBadge" class="details-badge badge-cyan">Camada 3 &bull; Back-end</span>
+            <h3 id="detailTitle" class="details-title">SIC Operacional (DOP)</h3>
+            <p id="detailDesc" class="details-desc">
+                Infraestrutura de processamento e armazenamento hospedada no ambiente de nuvem do SIC Operacional (Sistema Integrado de Comunicação), desenvolvido no âmbito da DOP.
+            </p>
+
+            <div class="details-section">
+                <h4>Tecnologias &amp; Plataformas</h4>
+                <div id="detailTags" class="tech-tags">
+                    <span class="tech-tag">Nuvem Corporativa</span>
+                    <span class="tech-tag">DOP</span>
+                    <span class="tech-tag">Gestão de Fluxo</span>
+                </div>
+            </div>
+
+            <div class="details-section">
+                <h4>Benefício Operacional</h4>
+                <div id="detailBenefit" class="benefit-box">
+                    Gerencia, controla e otimiza o fluxo de informações destinadas ao apoio operacional com alta disponibilidade e segurança.
+                </div>
+            </div>
+
+            <div class="details-footer-nav">
+                <button id="btnPrevNode" class="btn-nav">&larr; Anterior</button>
+                <button id="btnNextNode" class="btn-nav">Próximo &rarr;</button>
+            </div>
+        </aside>
+    </main>
+
+    <footer>
+        Copasa / DOP &bull; Painel Interativo de Arquitetura e Distribuição de Aplicativos &bull; SIC Operacional
+    </footer>
+
+    <script>
+        /* =========================================================
+           Base de Conhecimento Técnico (Baseada no texto oficial)
+           ========================================================= */
+        const nodesData = {
+            'dev-c': {
+                badge: 'Camada 1 • Front-end',
+                badgeClass: 'badge-blue',
+                title: 'Interfaces em Linguagem C',
+                desc: 'Aplicativos com interfaces de usuário (front-end) desenvolvidas diretamente em linguagem C, proporcionando execução nativa e direta nas estações de trabalho.',
+                tags: ['Linguagem C', 'Front-end Nativo', 'Executável Desktop'],
+                benefit: 'Oferece máximo desempenho de processamento, resposta imediata ao usuário e estabilidade para rotinas operacionais críticas.'
+            },
+            'dev-ms': {
+                badge: 'Camada 1 • Front-end',
+                badgeClass: 'badge-blue',
+                title: 'SharePoint & Power Apps',
+                desc: 'Interfaces de usuário construídas por meio das plataformas SharePoint (Experiência Moderna) e Power Apps, acelerando a entrega e facilitando o acesso multiplataforma.',
+                tags: ['SharePoint (Experiência Moderna)', 'Power Apps', 'Cloud Native UI'],
+                benefit: 'Permite desenvolvimento ágil, padronização visual corporativa e publicação simplificada tanto para navegadores quanto para dispositivos móveis.'
+            },
+            'acc-desk': {
+                badge: 'Camada 2 • Acesso & Distribuição',
+                badgeClass: 'badge-blue',
+                title: 'Acesso Desktop & Web',
+                desc: 'Disponibilização dos aplicativos para estações de trabalho por meio de navegadores web, portal SharePoint (Experiência Moderna) ou executáveis nativos desenvolvidos em linguagem C.',
+                tags: ['Navegador Web', 'Portal SharePoint', 'Executáveis em C'],
+                benefit: 'Centraliza o acesso operacional no ambiente desktop corporativo sem barreiras de compatibilidade.'
+            },
+            'acc-mob': {
+                badge: 'Camada 2 • Acesso & Distribuição',
+                badgeClass: 'badge-emerald',
+                title: 'Acesso em Dispositivos Móveis',
+                desc: 'Para dispositivos móveis, o acesso às interfaces ocorre por meio dos aplicativos oficiais das respectivas plataformas em nuvem (native cloud), disponíveis nas lojas oficiais.',
+                tags: ['Native Cloud', 'Google Play Store', 'Apple App Store', 'Android / iOS'],
+                benefit: 'Garante mobilidade em campo com segurança gerenciada pelas lojas oficiais e atualização contínua em nuvem.'
+            },
+            'back-sic': {
+                badge: 'Camada 3 • Back-end',
+                badgeClass: 'badge-cyan',
+                title: 'SIC Operacional (DOP)',
+                desc: 'A infraestrutura de processamento e armazenamento (back-end) está hospedada no ambiente de nuvem do SIC Operacional (Sistema Integrado de Comunicação), desenvolvido no âmbito da DOP.',
+                tags: ['SIC Operacional', 'Cloud Back-end', 'DOP', 'Armazenamento'],
+                benefit: 'Finalidade de gerenciar, controlar e otimizar o fluxo de informações destinadas ao apoio operacional com escalabilidade.'
+            },
+            'int-rpa': {
+                badge: 'Camada 4 • Integração',
+                badgeClass: 'badge-indigo',
+                title: 'Automação Robótica (RPA)',
+                desc: 'A arquitetura tecnológica incorpora recursos de Automação Robótica de Processos (RPA) para automatizar tarefas repetitivas e integrar fluxos operacionais entre sistemas.',
+                tags: ['RPA', 'Automação de Processos', 'Orquestração'],
+                benefit: 'Reduz esforço manual, minimiza erros humanos e acelera o tempo de execução das rotinas de apoio operacional.'
+            },
+            'int-stack': {
+                badge: 'Camada 4 • Integração',
+                badgeClass: 'badge-indigo',
+                title: 'Linguagens & Tecnologias de Integração',
+                desc: 'Conjunto de tecnologias e linguagens utilizadas na integração, automação e execução das funcionalidades dos aplicativos conectados ao SIC Operacional.',
+                tags: ['C', 'JSON', 'JavaScript', 'HTML', 'Outras Tecnologias'],
+                benefit: 'Promove interoperabilidade leve e padronizada na troca de dados entre front-end, automação e back-end.'
+            }
+        };
+
+        const nodeOrder = ['dev-c', 'dev-ms', 'acc-desk', 'acc-mob', 'back-sic', 'int-rpa', 'int-stack'];
+
+        const stepsData = [
+            {
+                badge: 'Etapa 1 de 4 • Camada de Desenvolvimento',
+                badgeClass: 'badge-blue',
+                title: 'Construção das Interfaces (Front-end)',
+                desc: 'Os aplicativos disponibilizados neste site são concebidos com foco em usabilidade e aderência operacional, utilizando tecnologias complementares conforme a necessidade de cada solução.',
+                cards: [
+                    { title: 'Linguagem C', text: 'Desenvolvimento de interfaces e executáveis nativos com alta performance e controle direto sobre os recursos.' },
+                    { title: 'SharePoint (Experiência Moderna)', text: 'Páginas e portais corporativos modernos, responsivos e de fácil navegação via web.' },
+                    { title: 'Power Apps', text: 'Aplicativos empresariais ágeis integrados ao ecossistema em nuvem para desktop e dispositivos móveis.' }
+                ],
+                focusNode: 'dev-ms'
+            },
+            {
+                badge: 'Etapa 2 de 4 • Acesso & Distribuição',
+                badgeClass: 'badge-emerald',
+                title: 'Entrega Multiplataforma (Desktop e Mobile)',
+                desc: 'A distribuição garante que o colaborador acesse as ferramentas tanto no escritório quanto em campo, aproveitando canais oficiais e seguros.',
+                cards: [
+                    { title: 'Desktop / Web', text: 'Acesso direto pelo navegador, portal SharePoint ou por executáveis nativos compilados em linguagem C.' },
+                    { title: 'Dispositivos Móveis (Native Cloud)', text: 'Uso dos aplicativos oficiais das respectivas plataformas em nuvem para Android e iOS.' },
+                    { title: 'Lojas Oficiais', text: 'Download padronizado e seguro disponível na Google Play Store e na Apple App Store.' }
+                ],
+                focusNode: 'acc-mob'
+            },
+            {
+                badge: 'Etapa 3 de 4 • Infraestrutura / Back-end',
+                badgeClass: 'badge-cyan',
+                title: 'Hospedagem no SIC Operacional (DOP)',
+                desc: 'Toda a camada de processamento e armazenamento (back-end) é centralizada no ambiente de nuvem do SIC Operacional (Sistema Integrado de Comunicação), desenvolvido no âmbito da DOP.',
+                cards: [
+                    { title: 'Gestão e Controle', text: 'Administração centralizada das informações e regras de negócio destinadas às operações.' },
+                    { title: 'Otimização de Fluxos', text: 'Roteamento inteligente de dados para garantir agilidade no apoio operacional.' },
+                    { title: 'Ambiente em Nuvem', text: 'Disponibilidade contínua e estrutura preparada para integrar diferentes aplicativos.' }
+                ],
+                focusNode: 'back-sic'
+            },
+            {
+                badge: 'Etapa 4 de 4 • Arquitetura & Integração',
+                badgeClass: 'badge-indigo',
+                title: 'Automação Robótica (RPA) e Tecnologias',
+                desc: 'Para conectar sistemas e automatizar tarefas, a arquitetura combina recursos de RPA com linguagens modernas e consolidadas de intercâmbio de dados.',
+                cards: [
+                    { title: 'RPA (Automação Robótica)', text: 'Execução automatizada de processos repetitivos, ampliando eficiência e confiabilidade.' },
+                    { title: 'JSON & JavaScript', text: 'Estruturação leve de dados e execução dinâmica de funcionalidades e integrações.' },
+                    { title: 'C & HTML', text: 'Base sólida para processamento, estruturação de interfaces e integração entre módulos.' }
+                ],
+                focusNode: 'int-rpa'
+            }
+        ];
+
+        /* =========================================================
+           Estado da Aplicação e Seletores DOM
+           ========================================================= */
+        let currentNodeId = 'back-sic';
+        let isPaused = false;
+        let isSimulating = false;
+        let simTimer = null;
+
+        const detailBadge = document.getElementById('detailBadge');
+        const detailTitle = document.getElementById('detailTitle');
+        const detailDesc = document.getElementById('detailDesc');
+        const detailTags = document.getElementById('detailTags');
+        const detailBenefit = document.getElementById('detailBenefit');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+
+        const btnSimulate = document.getElementById('btnSimulate');
+        const btnToggleAnim = document.getElementById('btnToggleAnim');
+        const txtToggleAnim = document.getElementById('txtToggleAnim');
+        const modeFlow = document.getElementById('modeFlow');
+        const modeStepper = document.getElementById('modeStepper');
+        const diagramView = document.getElementById('diagramView');
+        const stepperView = document.getElementById('stepperView');
+        const viewTitle = document.getElementById('viewTitle');
+        const viewSubtitle = document.getElementById('viewSubtitle');
+        const stepCardContent = document.getElementById('stepCardContent');
+
+        /* =========================================================
+           Funções de Atualização de Interface
+           ========================================================= */
+        function selectNode(nodeId) {
+            const data = nodesData[nodeId];
+            if (!data) return;
+
+            currentNodeId = nodeId;
+
+            // Atualiza destaque no SVG
+            document.querySelectorAll('.flow-node').forEach(el => {
+                el.classList.toggle('active', el.dataset.node === nodeId);
+            });
+
+            // Atualiza painel lateral
+            detailBadge.className = `details-badge ${data.badgeClass}`;
+            detailBadge.textContent = data.badge;
+            detailTitle.textContent = data.title;
+            detailDesc.textContent = data.desc;
+
+            detailTags.innerHTML = data.tags
+                .map(tag => `<span class="tech-tag">${tag}</span>`)
+                .join('');
+
+            detailBenefit.textContent = data.benefit;
+
+            // Atualiza botões anterior/próximo
+            const idx = nodeOrder.indexOf(nodeId);
+            document.getElementById('btnPrevNode').disabled = idx <= 0;
+            document.getElementById('btnNextNode').disabled = idx >= nodeOrder.length - 1;
+        }
+
+        function renderStep(stepIndex) {
+            const step = stepsData[stepIndex];
+            if (!step) return;
+
+            document.querySelectorAll('.step-pill').forEach((pill, i) => {
+                pill.classList.toggle('active', i === stepIndex);
+            });
+
+            stepCardContent.innerHTML = `
+                <div class="step-card-header">
+                    <div>
+                        <span class="details-badge ${step.badgeClass}">${step.badge}</span>
+                        <h3>${step.title}</h3>
+                    </div>
+                </div>
+                <p class="details-desc">${step.desc}</p>
+                <div class="step-grid">
+                    ${step.cards.map(c => `
+                        <div class="sub-card">
+                            <h5>
+                                <span style="width:8px;height:8px;border-radius:50%;background:var(--primary);display:inline-block;"></span>
+                                ${c.title}
+                            </h5>
+                            <p>${c.text}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            selectNode(step.focusNode);
+        }
+
+        /* =========================================================
+           Simulação Sequencial do Fluxo de Dados
+           ========================================================= */
+        function stopSimulation() {
+            isSimulating = false;
+            clearTimeout(simTimer);
+            btnSimulate.classList.remove('running');
+            btnSimulate.innerHTML = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                Simular Fluxo de Dados
+            `;
+            document.querySelectorAll('.flow-node').forEach(el => el.classList.remove('sim-highlight'));
+            statusText.textContent = isPaused
+                ? 'Animação pausada • Clique em retomar ou selecione qualquer bloco.'
+                : 'Simulação concluída • Clique em qualquer bloco para inspecionar detalhes técnicos.';
+        }
+
+        function runSimulation() {
+            if (isSimulating) {
+                stopSimulation();
+                return;
+            }
+
+            // Garante que estamos na visão de diagrama para acompanhar a iluminação
+            switchMode('flow');
+            if (isPaused) toggleAnimation();
+
+            isSimulating = true;
+            btnSimulate.classList.add('running');
+            btnSimulate.innerHTML = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <rect x="6" y="6" width="12" height="12"></rect>
+                </svg>
+                Parar Simulação
+            `;
+
+            const sequence = [
+                { id: 'dev-c', msg: 'Etapa 1/7: Interface nativa desenvolvida em Linguagem C...' },
+                { id: 'dev-ms', msg: 'Etapa 2/7: Interfaces publicadas em SharePoint e Power Apps...' },
+                { id: 'acc-desk', msg: 'Etapa 3/7: Distribuição Desktop/Web via navegador e executáveis...' },
+                { id: 'acc-mob', msg: 'Etapa 4/7: Acesso móvel via Native Cloud (Play Store / App Store)...' },
+                { id: 'back-sic', msg: 'Etapa 5/7: Requisição processada no Back-end do SIC Operacional (DOP)...' },
+                { id: 'int-rpa', msg: 'Etapa 6/7: Orquestração e automação de rotinas via RPA...' },
+                { id: 'int-stack', msg: 'Etapa 7/7: Integração contínua usando C, JSON, JavaScript e HTML!' }
+            ];
+
+            let step = 0;
+
+            function next() {
+                if (!isSimulating) return;
+                document.querySelectorAll('.flow-node').forEach(el => el.classList.remove('sim-highlight'));
+
+                if (step < sequence.length) {
+                    const current = sequence[step];
+                    const nodeEl = document.getElementById(`node-${current.id}`);
+                    if (nodeEl) nodeEl.classList.add('sim-highlight');
+                    selectNode(current.id);
+                    statusText.textContent = current.msg;
+                    step++;
+                    simTimer = setTimeout(next, 2100);
+                } else {
+                    stopSimulation();
+                }
+            }
+
+            next();
+        }
+
+        function toggleAnimation() {
+            isPaused = !isPaused;
+            document.body.classList.toggle('animations-paused', isPaused);
+            statusDot.classList.toggle('paused', isPaused);
+            txtToggleAnim.textContent = isPaused ? 'Retomar Animação' : 'Pausar Animação';
+            statusText.textContent = isPaused
+                ? 'Animação das linhas pausada.'
+                : 'Fluxo de dados em execução contínua.';
+        }
+
+        function switchMode(mode) {
+            const isFlow = mode === 'flow';
+            modeFlow.classList.toggle('active', isFlow);
+            modeStepper.classList.toggle('active', !isFlow);
+            modeFlow.setAttribute('aria-selected', isFlow);
+            modeStepper.setAttribute('aria-selected', !isFlow);
+
+            diagramView.classList.toggle('hidden', !isFlow);
+            stepperView.classList.toggle('active', !isFlow);
+
+            if (isFlow) {
+                viewTitle.textContent = 'Arquitetura de Distribuição Ponta a Ponta';
+                viewSubtitle.textContent = 'Diagrama Interativo • 4 Camadas';
+            } else {
+                viewTitle.textContent = 'Guia Passo a Passo da Metodologia';
+                viewSubtitle.textContent = 'Visão Guiada • 4 Etapas';
+                renderStep(0);
+            }
+        }
+
+        /* =========================================================
+           Event Listeners
+           ========================================================= */
+        document.querySelectorAll('.flow-node').forEach(node => {
+            node.addEventListener('click', () => {
+                if (isSimulating) stopSimulation();
+                selectNode(node.dataset.node);
+            });
+            node.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    if (isSimulating) stopSimulation();
+                    selectNode(node.dataset.node);
+                }
+            });
+        });
+
+        document.querySelectorAll('.step-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                renderStep(parseInt(pill.dataset.step, 10));
+            });
+        });
+
+        document.getElementById('btnPrevNode').addEventListener('click', () => {
+            const idx = nodeOrder.indexOf(currentNodeId);
+            if (idx > 0) selectNode(nodeOrder[idx - 1]);
+        });
+
+        document.getElementById('btnNextNode').addEventListener('click', () => {
+            const idx = nodeOrder.indexOf(currentNodeId);
+            if (idx < nodeOrder.length - 1) selectNode(nodeOrder[idx + 1]);
+        });
+
+        btnSimulate.addEventListener('click', runSimulation);
+        btnToggleAnim.addEventListener('click', toggleAnimation);
+        modeFlow.addEventListener('click', () => switchMode('flow'));
+        modeStepper.addEventListener('click', () => switchMode('stepper'));
+
+        // Inicialização padrão destacando o núcleo (SIC Operacional)
+        selectNode('back-sic');
+    </script>
+</body>
+</html>
